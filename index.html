@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full w-full overflow-hidden">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>สื่อทบทวนสระเอาะ - สไตล์ Scratch Jr</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Google Fonts: Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sarabun: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            scratch: {
+              yellow: '#FFC700',
+              yellowDark: '#E5B200',
+              orange: '#FF8C1A',
+              orangeDark: '#E67300',
+              blue: '#4C97FF',
+              blueDark: '#337ECC',
+              purple: '#9966FF',
+              purpleDark: '#7F4DFF',
+              green: '#5CB85C',
+              greenDark: '#4CAF50',
+              pink: '#FF6680',
+              bgLight: '#E0F2FE',
+            }
+          },
+          boxShadow: {
+            'scratch': '0 6px 0 0 rgba(0,0,0,0.2)',
+            'scratch-lg': '0 8px 0 0 rgba(0,0,0,0.25)',
+            'scratch-active': '0 2px 0 0 rgba(0,0,0,0.2)',
+            'scratch-inset': 'inset 0 4px 6px rgba(0,0,0,0.15)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    
+    /* Scratch Jr Block style border radius & tab shapes */
+    .scratch-block {
+      border-radius: 18px;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+    
+    .scratch-block:active {
+      transform: translateY(4px);
+    }
+
+    /* Grid pattern background like Scratch Jr Stage */
+    .scratch-bg-pattern {
+      background-color: #E0F2FE;
+      background-image: 
+        linear-gradient(to right, rgba(76, 151, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(76, 151, 255, 0.1) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Pulse & Bounce animations */
+    @keyframes bounce-subtle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bounce-subtle {
+      animation: bounce-subtle 2s infinite ease-in-out;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+  </style>
+</head>
+
+<body class="h-full w-full overflow-hidden bg-scratch-bgLight text-slate-800 font-sarabun flex flex-col justify-between scratch-bg-pattern select-none">
+
+  <!-- Top Navigation / Header -->
+  <header class="h-14 sm:h-16 bg-scratch-blue px-3 sm:px-6 flex items-center justify-between border-b-4 border-scratch-blueDark shadow-md shrink-0 z-20">
+    <div class="flex items-center space-x-2 sm:space-x-3 cursor-pointer" onclick="showScreen('main-menu')">
+      <!-- Mascot SVG -->
+      <div class="w-9 h-9 sm:w-11 sm:h-11 bg-scratch-yellow rounded-full border-2 border-white flex items-center justify-center shadow-md animate-bounce-subtle">
+        <svg class="w-6 h-6 text-slate-800" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-white text-base sm:text-xl font-bold tracking-wide drop-shadow-md">ทบทวน "สระเอาะ"</h1>
+        <p class="text-sky-100 text-xs hidden sm:block font-semibold">เรียนรู้ภาษาไทยสไตล์ Scratch Jr</p>
+      </div>
+    </div>
+
+    <!-- Header Actions -->
+    <div class="flex items-center space-x-2">
+      <button id="btn-home" onclick="showScreen('main-menu')" class="hidden bg-scratch-orange hover:bg-scratch-orangeDark text-white text-xs sm:text-sm font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl border-b-4 border-amber-700 shadow-scratch active:shadow-scratch-active active:translate-y-1 flex items-center space-x-1 transition">
+        <span>🏠</span>
+        <span>หน้าหลัก</span>
+      </button>
+      <button id="btn-sound-toggle" onclick="toggleMuteState()" class="bg-white hover:bg-slate-100 text-slate-700 font-bold px-3 py-1.5 sm:px-3 sm:py-2 rounded-xl border-b-4 border-slate-300 shadow-md text-xs sm:text-sm flex items-center space-x-1">
+        <span id="sound-icon">🔇</span>
+        <span class="text-xs text-slate-500 hidden md:inline">(ไม่มีเสียง)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper (Fixed Height - No Scrollbar) -->
+  <main class="flex-1 w-full max-w-5xl mx-auto p-2 sm:p-4 flex flex-col justify-center items-center overflow-hidden relative">
+
+    <!-- ========================================== -->
+    <!-- SCREEN 1: MAIN MENU -->
+    <!-- ========================================== -->
+    <section id="screen-main-menu" class="w-full h-full flex flex-col justify-center items-center space-y-4 sm:space-y-6 animate-pop">
+      <!-- Title Banner -->
+      <div class="bg-white/90 backdrop-blur-sm p-4 sm:p-6 rounded-3xl border-4 border-scratch-yellow shadow-xl text-center max-w-lg w-full relative">
+        <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-scratch-yellow text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-white shadow-md uppercase tracking-wider">
+          Scratch Jr Thai Vowel
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-black text-scratch-blueDark mt-2">สระเอาะ (เ - าะ)</h2>
+        <p class="text-slate-600 font-semibold text-sm sm:text-base mt-1">
+          เสียงสั้น : ประกอบด้วย <span class="text-scratch-orange font-bold">เ-</span> + <span class="text-scratch-purple font-bold">ตัวพยัญชนะ</span> + <span class="text-scratch-green font-bold">-าะ</span>
+        </p>
+      </div>
+
+      <!-- Main Action Buttons (Scratch Jr Blocks Style) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md">
+        <!-- Review Lesson Button -->
+        <button onclick="showScreen('screen-lesson')" class="scratch-block bg-scratch-yellow hover:bg-amber-400 text-slate-900 font-extrabold text-lg sm:text-xl p-4 sm:p-6 text-center border-b-8 border-scratch-yellowDark shadow-scratch-lg flex flex-col items-center justify-center space-y-2 group">
+          <div class="w-14 h-14 bg-white/80 rounded-2xl flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+            📚
+          </div>
+          <span>บทเรียนทบทวน</span>
+          <span class="text-xs text-slate-700 font-semibold bg-white/60 px-3 py-1 rounded-full">ฝึกอ่านและผสมคำ</span>
+        </button>
+
+        <!-- Game Mode Button -->
+        <button onclick="showScreen('screen-level-select')" class="scratch-block bg-scratch-green hover:bg-emerald-500 text-white font-extrabold text-lg sm:text-xl p-4 sm:p-6 text-center border-b-8 border-scratch-greenDark shadow-scratch-lg flex flex-col items-center justify-center space-y-2 group">
+          <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+            🎮
+          </div>
+          <span>ตะลุยด่านเกม</span>
+          <span class="text-xs text-emerald-900 font-semibold bg-white/80 px-3 py-1 rounded-full">พิชิต 4 ด่านหรรษา</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 2: LESSON REVIEW (ทบทวนบทเรียน) -->
+    <!-- ========================================== -->
+    <section id="screen-lesson" class="hidden w-full h-full flex flex-col justify-between items-center py-1">
+      <!-- Top Title -->
+      <div class="bg-scratch-yellow text-slate-900 font-bold px-4 py-1.5 rounded-full border-2 border-white shadow-md text-sm sm:text-base mb-1">
+        📖 ฝึกผสมคำ สระเอาะ (เ - าะ)
+      </div>
+
+      <!-- Interactive Flashcard Area -->
+      <div class="w-full max-w-xl bg-white/95 rounded-3xl p-4 sm:p-6 border-4 border-scratch-blue shadow-xl flex flex-col items-center justify-center flex-1 my-1 relative">
+        
+        <!-- Word Display Badge -->
+        <div id="lesson-word-container" class="flex items-center justify-center space-x-1 sm:space-x-2 mb-3 bg-sky-50 px-6 py-3 rounded-2xl border-2 border-sky-200">
+          <span class="text-3xl sm:text-5xl font-black text-scratch-orange" id="card-e">เ</span>
+          <span class="text-4xl sm:text-6xl font-black text-scratch-purple px-2 py-1 bg-purple-100 rounded-xl border-2 border-purple-300 min-w-[50px] text-center" id="card-consonant">ก</span>
+          <span class="text-3xl sm:text-5xl font-black text-scratch-green" id="card-ah">าะ</span>
+        </div>
+
+        <!-- Resulting Full Word & Meaning -->
+        <div class="text-center">
+          <div class="text-3xl sm:text-4xl font-extrabold text-slate-800" id="card-fullword">เกาะ</div>
+          <div class="text-5xl sm:text-6xl my-2 animate-bounce-subtle" id="card-emoji">🏝️</div>
+          <p class="text-slate-600 text-xs sm:text-sm font-semibold bg-slate-100 px-4 py-1.5 rounded-xl inline-block" id="card-desc">
+            ก + เอาะ = เกาะ (พื้นดินที่มีน้ำล้อมรอบ)
+          </p>
+        </div>
+
+        <!-- Navigation Dots/Indicator -->
+        <div class="flex space-x-2 mt-4" id="lesson-dots">
+          <!-- Dots rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Controls for Flashcards -->
+      <div class="flex items-center justify-between w-full max-w-xl px-2">
+        <button onclick="prevLessonCard()" class="scratch-block bg-scratch-purple hover:bg-purple-600 text-white font-bold px-4 py-2 sm:px-6 sm:py-3 border-b-4 border-scratch-purpleDark text-sm sm:text-base flex items-center space-x-1">
+          <span>⬅️</span>
+          <span>คำก่อนหน้า</span>
+        </button>
+
+        <button onclick="nextLessonCard()" class="scratch-block bg-scratch-blue hover:bg-scratch-blueDark text-white font-bold px-4 py-2 sm:px-6 sm:py-3 border-b-4 border-blue-700 text-sm sm:text-base flex items-center space-x-1">
+          <span>คำถัดไป</span>
+          <span>➡️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 3: LEVEL SELECT (เลือกด่าน) -->
+    <!-- ========================================== -->
+    <section id="screen-level-select" class="hidden w-full h-full flex flex-col justify-center items-center">
+      <div class="bg-white/90 p-3 sm:p-4 rounded-2xl border-4 border-scratch-green mb-4 text-center">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-800">เลือกด่านท้าทาย</h2>
+        <p class="text-xs sm:text-sm text-slate-600 font-semibold">สะสมดาวให้ครบทั้ง 4 ด่าน!</p>
+      </div>
+
+      <!-- Level Buttons Grid -->
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 w-full max-w-md">
+        <!-- Level 1 -->
+        <button onclick="startLevel(1)" class="scratch-block bg-scratch-yellow hover:bg-amber-400 p-3 sm:p-4 text-slate-900 font-bold border-b-6 border-scratch-yellowDark shadow-scratch flex flex-col items-center justify-between h-32 sm:h-36">
+          <div class="bg-white/80 rounded-full px-3 py-0.5 text-xs font-black">ด่านที่ 1</div>
+          <span class="text-sm sm:text-base font-extrabold text-center">ตามหาสระเอาะ</span>
+          <div class="flex text-lg" id="stars-lvl-1">⭐⭐⭐</div>
+        </button>
+
+        <!-- Level 2 -->
+        <button onclick="startLevel(2)" class="scratch-block bg-scratch-orange hover:bg-orange-500 p-3 sm:p-4 text-white font-bold border-b-6 border-scratch-orangeDark shadow-scratch flex flex-col items-center justify-between h-32 sm:h-36">
+          <div class="bg-white/30 rounded-full px-3 py-0.5 text-xs font-black">ด่านที่ 2</div>
+          <span class="text-sm sm:text-base font-extrabold text-center">ประสมคำสระเอาะ</span>
+          <div class="flex text-lg" id="stars-lvl-2">⭐⭐⭐</div>
+        </button>
+
+        <!-- Level 3 -->
+        <button onclick="startLevel(3)" class="scratch-block bg-scratch-purple hover:bg-purple-600 p-3 sm:p-4 text-white font-bold border-b-6 border-scratch-purpleDark shadow-scratch flex flex-col items-center justify-between h-32 sm:h-36">
+          <div class="bg-white/30 rounded-full px-3 py-0.5 text-xs font-black">ด่านที่ 3</div>
+          <span class="text-sm sm:text-base font-extrabold text-center">เติมคำในประโยค</span>
+          <div class="flex text-lg" id="stars-lvl-3">⭐⭐⭐</div>
+        </button>
+
+        <!-- Level 4 -->
+        <button onclick="startLevel(4)" class="scratch-block bg-scratch-blue hover:bg-blue-600 p-3 sm:p-4 text-white font-bold border-b-6 border-scratch-blueDark shadow-scratch flex flex-col items-center justify-between h-32 sm:h-36">
+          <div class="bg-white/30 rounded-full px-3 py-0.5 text-xs font-black">ด่านที่ 4</div>
+          <span class="text-sm sm:text-base font-extrabold text-center">จับคู่ภาพกับคำ</span>
+          <div class="flex text-lg" id="stars-lvl-4">⭐⭐⭐</div>
+        </button>
+      </div>
+
+      <button onclick="showScreen('main-menu')" class="mt-6 text-slate-600 hover:text-slate-800 font-bold text-sm bg-white/80 px-4 py-2 rounded-xl border border-slate-300">
+        ⬅️ กลับหน้าหลัก
+      </button>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 4: GAME PLAY AREA (หน้าเล่นเกม) -->
+    <!-- ========================================== -->
+    <section id="screen-gameplay" class="hidden w-full h-full flex flex-col justify-between items-center py-1">
+      
+      <!-- Top Level Status Header Bar -->
+      <div class="w-full max-w-xl bg-white/90 rounded-2xl p-2 sm:p-3 border-2 border-scratch-blue shadow-sm flex items-center justify-between text-xs sm:text-sm font-bold shrink-0">
+        <div class="flex items-center space-x-2">
+          <span id="game-lvl-badge" class="bg-scratch-yellow text-slate-900 px-2.5 py-1 rounded-lg border border-amber-400 font-black">
+            ด่าน 1
+          </span>
+          <span id="game-title" class="text-slate-700 font-bold">ตามหาสระเอาะ</span>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <!-- Progress Indicator -->
+          <span id="game-progress" class="text-scratch-blueDark font-extrabold">ข้อ 1/4</span>
+          <!-- Score Stars -->
+          <div id="game-score-stars" class="text-base">⭐⭐⭐</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Level Content Area -->
+      <div id="game-container" class="w-full max-w-xl bg-white/95 rounded-3xl p-3 sm:p-5 border-4 border-scratch-yellow shadow-xl flex-1 my-2 flex flex-col justify-center items-center relative overflow-hidden">
+        <!-- Content will be injected by JavaScript depending on active level -->
+      </div>
+
+      <!-- Feedback Banner / Next Button Footer -->
+      <div id="game-footer-msg" class="w-full max-w-xl h-12 flex items-center justify-between px-2 shrink-0">
+        <div id="feedback-text" class="font-extrabold text-sm sm:text-base text-slate-700"></div>
+        <button id="btn-next-question" onclick="nextQuestion()" class="hidden scratch-block bg-scratch-green hover:bg-emerald-600 text-white font-bold px-5 py-2 border-b-4 border-scratch-greenDark text-sm sm:text-base">
+          ข้อต่อไป ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MODAL: LEVEL COMPLETE CELEBRATION -->
+    <!-- ========================================== -->
+    <div id="modal-complete" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-6 border-8 border-scratch-yellow shadow-2xl max-w-sm w-full text-center animate-pop relative">
+        <div class="text-6xl my-2">🎉</div>
+        <h3 class="text-2xl font-black text-slate-800">ผ่านด่านแล้ว!</h3>
+        <p class="text-slate-600 font-bold text-sm mt-1" id="modal-lvl-name">ด่านที่ 1: ตามหาสระเอาะ</p>
+
+        <!-- Star Rating Result -->
+        <div class="text-4xl my-4" id="modal-stars">⭐⭐⭐</div>
+
+        <p class="text-slate-500 text-xs mb-6 font-semibold" id="modal-feedback-desc">
+          ยอดเยี่ยมมาก! คุณทำคะแนนได้สมบูรณ์แบบ
+        </p>
+
+        <div class="flex flex-col space-y-2">
+          <button onclick="retryCurrentLevel()" class="scratch-block bg-scratch-yellow hover:bg-amber-400 text-slate-900 font-bold py-2.5 rounded-xl border-b-4 border-scratch-yellowDark text-sm">
+            🔄 เล่นอีกครั้ง
+          </button>
+          <button onclick="showScreen('screen-level-select')" class="scratch-block bg-scratch-blue hover:bg-blue-600 text-white font-bold py-2.5 rounded-xl border-b-4 border-scratch-blueDark text-sm">
+            🗺️ ไปเลือกด่าน
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer Info -->
+  <footer class="h-8 bg-sky-200 border-t border-sky-300 px-4 flex items-center justify-between text-[11px] sm:text-xs text-slate-600 font-semibold shrink-0">
+    <span>สื่อทบทวนสระเอาะ - ภาษาไทย ป.1</span>
+    <span class="text-sky-800">Scratch Jr Edition</span>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT LOGIC -->
+  <!-- ========================================== -->
+  <script>
+    // Sound mute indicator state (No sound is generated as requested)
+    var isMuted = true;
+
+    function toggleMuteState() {
+      // Visual indicator only as user requested NO sounds/speech/spelling
+      const icon = document.getElementById('sound-icon');
+      icon.innerText = '🔇';
+    }
+
+    // Rambutan SVG graphic (Red fruit with soft spines/hairs to avoid mango look)
+    var rambutanSVG = `
+      <svg class="w-12 h-12 sm:w-16 sm:h-16 inline-block drop-shadow-md animate-bounce-subtle" viewBox="0 0 100 100">
+        <!-- Leaves -->
+        <path d="M48 22 C 30 10, 25 2, 45 5 C 55 7, 52 18, 48 22 Z" fill="#22c55e" />
+        <path d="M52 22 C 70 10, 75 2, 55 5 C 45 7, 48 18, 52 22 Z" fill="#15803d" />
+        <!-- Main Red Fruit -->
+        <circle cx="50" cy="56" r="32" fill="#ef4444" stroke="#dc2626" stroke-width="2"/>
+        <!-- Soft Hair/Spines -->
+        <path d="M50 24 Q 45 10 40 18 M34 28 Q 18 18 25 28 M22 42 Q 6 36 12 46 M18 58 Q 4 64 16 68 M26 76 Q 16 88 28 82 M42 88 Q 40 100 48 92 M58 88 Q 60 100 52 92 M74 76 Q 84 88 72 82 M82 58 Q 96 64 84 68 M78 42 Q 94 36 88 46 M66 28 Q 82 18 75 28 M50 24 Q 55 10 60 18" stroke="#facc15" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M50 24 Q 48 12 43 20 M34 28 Q 22 20 28 30 M22 42 Q 10 38 15 48 M18 58 Q 8 66 18 70 M26 76 Q 20 86 30 80 M42 88 Q 42 98 46 90 M74 76 Q 80 86 70 80 M82 58 Q 92 66 82 70 M78 42 Q 90 38 85 48 M66 28 Q 78 20 72 30" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    // --- LESSON DATA (ทบทวนบทเรียน) ---
+    var lessonCards = [
+      { e: 'เ', c: 'ก', ah: 'าะ', full: 'เกาะ', emoji: '🏝️', desc: 'ก + เอาะ = เกาะ (พื้นดินที่มีน้ำล้อมรอบ)' },
+      { e: 'เ', c: 'ง', ah: 'าะ', full: 'เงาะ', emoji: rambutanSVG, desc: 'ง + เอาะ = เงาะ (ผลไม้สีแดงมีขน รสหวาน)' },
+      { e: 'เ', c: 'ค', ah: 'าะ', full: 'เคาะ', emoji: '🚪', desc: 'ค + เอาะ = เคาะ (เคาะประตูให้เกิดเสียง)' },
+      { e: 'เ', c: 'จ', ah: 'าะ', full: 'เจาะ', emoji: '🔨', desc: 'จ + เอาะ = เจาะ (ทำให้เป็นรู)' },
+      { e: 'เ', c: 'บ', ah: 'าะ', full: 'เบาะ', emoji: '🛋️', desc: 'บ + เอาะ = เบาะ (ที่รองนั่งนุ่ม ๆ)' },
+      { e: 'เ', c: 'พ', ah: 'าะ', full: 'เพาะ', emoji: '🌱', desc: 'พ + เอาะ = เพาะ (เพาะปลูกต้นไม้)' },
+      { e: 'เ', c: 'ห ม', ah: 'าะ', full: 'เหมาะ', emoji: '👌', desc: 'หม + เอาะ = เหมาะ (พอดี เหมาะสม)' }
+    ];
+
+    // --- GAME DATA (ด่านต่างๆ - ด่านละ 10 ข้อ) ---
+    var levelStars = levelStars || { 1: 0, 2: 0, 3: 0, 4: 0 };
+    var currentLessonIdx = 0;
+    var currentLevel = 1;
+    var currentQuestionIdx = 0;
+    var currentScore = 0;
+    var assembledParts = [];
+    var level4Round = 0; // 0 for Round 1 (5 pairs), 1 for Round 2 (5 pairs)
+    var selectedCard = null;
+    var matchedPairsCount = 0;
+
+    // Level 1: ตามหาสระเอาะ (10 ข้อ)
+    var level1Data = [
+      { question: "คำไหนผสมด้วย 'สระที่เรียนไปเมื่อกี้' ?", options: ["เกาะ", "เกา", "เงา", "กอ"], correct: 0 },
+      { question: "คำไหนผสมด้วย 'สระที่เรียนไปเมื่อกี้' ?", options: ["ใจ", "เจาะ", "จอ", "เจา"], correct: 1 },
+      { question: "คำไหนผสมด้วย 'สระที่เรียนไปเมื่อกี้' ?", options: ["เคย", "เคอ", "เคาะ", "เคา"], correct: 2 },
+      { question: "คำไหนผสมด้วย 'สระที่เรียนไปเมื่อกี้' ?", options: ["ไบ", "บอ", "เบา", "เบาะ"], correct: 3 },
+      { question: "คำไหนผสมด้วย 'สระที่เรียนไปเมื่อกี้' ?", options: ["เพาะ", "เพา", "พอ", "ไฟ"], correct: 0 },
+      { question: "คำไหนผสมด้วย 'สระที่เรียนไปเมื่อกี้' ?", options: ["เสา", "สอ", "เสาะ", "เสีย"], correct: 2 },
+      { question: "คำไหนผสมด้วย 'สระที่เรียนไปเมื่อกี้' ?", options: ["เลา", "เลาะ", "ลอ", "เลย"], correct: 1 },
+      { question: "คำไหนผสมด้วย 'สระที่เรียนไปเมื่อกี้' ?", options: ["เตา", "ตอ", "เตาะ", "โต"], correct: 2 },
+      { question: "คำไหนผสมด้วย 'สระที่เรียนไปเมื่อกี้' ?", options: ["เหมาะ", "หมอ", "เหมา", "หมิว"], correct: 0 },
+      { question: "คำไหนผสมด้วย 'สระที่เรียนไปเมื่อกี้' ?", options: ["เหา", "หอ", "เหาะ", "หา"], correct: 2 }
+    ];
+
+    // Level 2: ประสมคำสระเอาะ (10 ข้อ)
+    var level2Data = [
+      { targetWord: "เงาะ", emoji: rambutanSVG, parts: ["เ", "ง", "าะ"], distractor: "ก" },
+      { targetWord: "เคาะ", emoji: "🚪", parts: ["เ", "ค", "าะ"], distractor: "บ" },
+      { targetWord: "เจาะ", emoji: "🔨", parts: ["เ", "จ", "าะ"], distractor: "ม" },
+      { targetWord: "เพาะ", emoji: "🌱", parts: ["เ", "พ", "าะ"], distractor: "ส" },
+      { targetWord: "เกาะ", emoji: "🏝️", parts: ["เ", "ก", "าะ"], distractor: "ร" },
+      { targetWord: "เบาะ", emoji: "🛋️", parts: ["เ", "บ", "าะ"], distractor: "ต" },
+      { targetWord: "เหาะ", emoji: "🦸", parts: ["เ", "ห", "าะ"], distractor: "น" },
+      { targetWord: "เลาะ", emoji: "✂️", parts: ["เ", "ล", "าะ"], distractor: "อ" },
+      { targetWord: "เตาะ", emoji: "👶", parts: ["เ", "ต", "าะ"], distractor: "ช" },
+      { targetWord: "เฉาะ", emoji: "🔪", parts: ["เ", "ฉ", "าะ"], distractor: "พ" }
+    ];
+
+    // Level 3: เติมคำในประโยค (10 ข้อ)
+    var level3Data = [
+      { sentence: "คุณแม่ซื้อ [ ? ] หวานฉ่ำมาให้ทุกคนทาน", options: ["เงาะ", "เกาะ", "เคาะ"], correct: 0 },
+      { sentence: "คุณตาเดินไป [ ? ] ประตูหน้าบ้านเบา ๆ", options: ["เจาะ", "เคาะ", "เบาะ"], correct: 1 },
+      { sentence: "น้องนั่งเล่นสบายบน [ ? ] นุ่ม ๆ ในห้องรับแขก", options: ["เบาะ", "เพาะ", "เฉาะ"], correct: 0 },
+      { sentence: "ชาวประมงอาศัยอยู่บน [ ? ] กลางทะเลใหญ่", options: ["เกาะ", "เคาะ", "เจาะ"], correct: 0 },
+      { sentence: "คุณพ่อกำลัง [ ? ] เมล็ดผักสวนครัวลงแปลงดิน", options: ["เพาะ", "เสาะ", "เหาะ"], correct: 0 },
+      { sentence: "ช่างกำลัง [ ? ] ไม้ให้เป็นรูเพื่อใส่สลัก", options: ["เจาะ", "เบาะ", "เกาะ"], correct: 0 },
+      { sentence: "นกตัวใหญ่กำลัง [ ? ] บินขึ้นไปบนท้องฟ้า", options: ["เหาะ", "เลาะ", "เตาะ"], correct: 0 },
+      { sentence: "แม่ค้าใช้มีด [ ? ] มะพร้าวอ่อนเตรียมขาย", options: ["เฉาะ", "เคาะ", "เหมาะ"], correct: 0 },
+      { sentence: "เด็กทารกกำลังเริ่มเดิน [ ? ] แตะเตาะอย่างน่ารัก", options: ["เตาะ", "เพาะ", "เงาะ"], correct: 0 },
+      { sentence: "เสื้อตัวนี้สวยงามและ [ ? ] สมกับเธอมาก", options: ["เหมาะ", "เจาะ", "เกาะ"], correct: 0 }
+    ];
+
+    // Level 4: จับคู่ภาพกับคำ (10 คู่ แบ่งเป็น 2 รอบ รอบละ 5 รูป)
+    var level4AllPairs = [
+      // Round 1 (5 pairs)
+      [
+        { id: 1, word: "เกาะ", emoji: "🏝️" },
+        { id: 2, word: "เงาะ", emoji: rambutanSVG },
+        { id: 3, word: "เคาะ", emoji: "🚪" },
+        { id: 4, word: "เบาะ", emoji: "🛋️" },
+        { id: 5, word: "เจาะ", emoji: "🔨" }
+      ],
+      // Round 2 (5 pairs)
+      [
+        { id: 6, word: "เพาะ", emoji: "🌱" },
+        { id: 7, word: "เหาะ", emoji: "🦸" },
+        { id: 8, word: "เฉาะ", emoji: "🔪" },
+        { id: 9, word: "เลาะ", emoji: "✂️" },
+        { id: 10, word: "เตาะ", emoji: "👶" }
+      ]
+    ];
+
+    function showScreen(screenId) {
+      // Hide all screens
+      document.getElementById('screen-main-menu').classList.add('hidden');
+      document.getElementById('screen-lesson').classList.add('hidden');
+      document.getElementById('screen-level-select').classList.add('hidden');
+      document.getElementById('screen-gameplay').classList.add('hidden');
+      document.getElementById('modal-complete').classList.add('hidden');
+
+      // Toggle Header home button
+      const btnHome = document.getElementById('btn-home');
+      if (screenId === 'main-menu') {
+        btnHome.classList.add('hidden');
+        document.getElementById('screen-main-menu').classList.remove('hidden');
+      } else {
+        btnHome.classList.remove('hidden');
+        document.getElementById(screenId).classList.remove('hidden');
+      }
+
+      if (screenId === 'screen-lesson') {
+        renderLessonCard();
+      } else if (screenId === 'screen-level-select') {
+        updateLevelSelectStars();
+      }
+    }
+
+    function renderLessonCard() {
+      const card = lessonCards[currentLessonIdx];
+      document.getElementById('card-e').innerText = card.e;
+      document.getElementById('card-consonant').innerText = card.c;
+      document.getElementById('card-ah').innerText = card.ah;
+      document.getElementById('card-fullword').innerText = card.full;
+      
+      const emojiContainer = document.getElementById('card-emoji');
+      if (card.emoji.includes('<svg')) {
+        emojiContainer.innerHTML = card.emoji;
+      } else {
+        emojiContainer.innerText = card.emoji;
+      }
+
+      document.getElementById('card-desc').innerText = card.desc;
+
+      // Dots update
+      const dotsContainer = document.getElementById('lesson-dots');
+      dotsContainer.innerHTML = '';
+      lessonCards.forEach((_, idx) => {
+        const dot = document.createElement('div');
+        dot.className = `w-3 h-3 rounded-full transition-all ${idx === currentLessonIdx ? 'bg-scratch-yellow scale-125' : 'bg-slate-300'}`;
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function nextLessonCard() {
+      currentLessonIdx = (currentLessonIdx + 1) % lessonCards.length;
+      renderLessonCard();
+    }
+
+    function prevLessonCard() {
+      currentLessonIdx = (currentLessonIdx - 1 + lessonCards.length) % lessonCards.length;
+      renderLessonCard();
+    }
+
+    function updateLevelSelectStars() {
+      for (let lvl = 1; lvl <= 4; lvl++) {
+        const starContainer = document.getElementById(`stars-lvl-${lvl}`);
+        const count = levelStars[lvl];
+        if (count === 0) {
+          starContainer.innerHTML = '<span class="text-slate-300">⭐⭐⭐</span>';
+        } else {
+          starContainer.innerHTML = '⭐'.repeat(count) + '<span class="opacity-30">⭐</span>'.repeat(3 - count);
+        }
+      }
+    }
+
+    function startLevel(lvl) {
+      currentLevel = lvl;
+      currentQuestionIdx = 0;
+      currentScore = 0;
+      level4Round = 0;
+      showScreen('screen-gameplay');
+      
+      const titles = {
+        1: "ตามหาสระเอาะ",
+        2: "ประสมคำสระเอาะ",
+        3: "เติมคำในประโยค",
+        4: "จับคู่ภาพกับคำ"
+      };
+
+      document.getElementById('game-lvl-badge').innerText = `ด่าน ${lvl}`;
+      document.getElementById('game-title').innerText = titles[lvl];
+      
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      // Clear Feedback
+      document.getElementById('feedback-text').innerText = '';
+      document.getElementById('btn-next-question').classList.add('hidden');
+
+      const container = document.getElementById('game-container');
+      container.innerHTML = '';
+
+      if (currentLevel === 1) {
+        renderLevel1(container);
+      } else if (currentLevel === 2) {
+        renderLevel2(container);
+      } else if (currentLevel === 3) {
+        renderLevel3(container);
+      } else if (currentLevel === 4) {
+        renderLevel4(container);
+      }
+    }
+
+    function renderLevel1(container) {
+      const q = level1Data[currentQuestionIdx];
+      document.getElementById('game-progress').innerText = `ข้อ ${currentQuestionIdx + 1}/${level1Data.length}`;
+
+      container.innerHTML = `
+        <div class="text-center w-full animate-pop">
+          <div class="text-base sm:text-lg font-bold text-slate-800 mb-3 bg-amber-50 px-4 py-2 rounded-2xl border-2 border-amber-200">
+            ${q.question}
+          </div>
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 w-full max-w-md mx-auto">
+            ${q.options.map((opt, idx) => `
+              <button onclick="checkLevel1(${idx})" class="scratch-block bg-scratch-blue hover:bg-scratch-blueDark text-white font-extrabold text-2xl sm:text-3xl py-3.5 sm:py-4 border-b-6 border-blue-700 shadow-scratch">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkLevel1(selectedIdx) {
+      const q = level1Data[currentQuestionIdx];
+      const feedback = document.getElementById('feedback-text');
+      
+      if (selectedIdx === q.correct) {
+        currentScore++;
+        feedback.innerHTML = '<span class="text-scratch-green font-black">✨ ถูกต้องเก่งมาก!</span>';
+      } else {
+        feedback.innerHTML = `<span class="text-scratch-pink font-black">❌ คำตอบที่ถูกคือ "${q.options[q.correct]}"</span>`;
+      }
+      
+      document.getElementById('btn-next-question').classList.remove('hidden');
+    }
+
+    function renderLevel2(container) {
+      const q = level2Data[currentQuestionIdx];
+      document.getElementById('game-progress').innerText = `ข้อ ${currentQuestionIdx + 1}/${level2Data.length}`;
+      assembledParts = [];
+
+      // Pool of blocks to click (Shuffle target parts + distractor)
+      const allBlocks = [...q.parts, q.distractor].sort(() => Math.random() - 0.5);
+      const isSvg = q.emoji.includes('<svg');
+
+      container.innerHTML = `
+        <div class="text-center w-full animate-pop flex flex-col items-center">
+          <div class="mb-1 h-16 flex items-center justify-center">
+            ${isSvg ? q.emoji : `<span class="text-5xl sm:text-6xl animate-bounce-subtle">${q.emoji}</span>`}
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-slate-600 mb-2">จิ้มบล็อกผสมคำว่า <span class="text-scratch-orange font-black">"${q.targetWord}"</span></div>
+
+          <!-- Answer Slot Area -->
+          <div id="assembly-slot" class="flex items-center justify-center space-x-2 bg-slate-100 p-2.5 rounded-2xl border-4 border-dashed border-slate-300 min-w-[200px] min-h-[60px] mb-3">
+            <span class="text-slate-400 font-bold text-xs sm:text-sm">เรียงชิ้นส่วนที่นี่</span>
+          </div>
+
+          <!-- Selectable Blocks -->
+          <div class="flex flex-wrap justify-center gap-2 sm:gap-3" id="block-pool">
+            ${allBlocks.map((blk, idx) => `
+              <button id="block-btn-${idx}" onclick="selectBlock('${blk}', 'block-btn-${idx}')" class="scratch-block bg-scratch-yellow hover:bg-amber-400 text-slate-900 font-extrabold text-2xl sm:text-3xl w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center border-b-6 border-scratch-yellowDark shadow-scratch">
+                ${blk}
+              </button>
+            `).join('')}
+          </div>
+
+          <button onclick="resetAssembly()" class="mt-3 text-xs font-bold text-slate-500 hover:text-slate-700 bg-slate-200 px-3 py-1 rounded-lg">
+            🔄 เริ่มเรียงใหม่
+          </button>
+        </div>
+      `;
+    }
+
+    function selectBlock(val, btnId) {
+      const btn = document.getElementById(btnId);
+      if (btn.disabled) return;
+
+      btn.disabled = true;
+      btn.classList.add('opacity-30', 'scale-90');
+
+      assembledParts.push(val);
+      updateSlotDisplay();
+
+      const q = level2Data[currentQuestionIdx];
+      if (assembledParts.length === q.parts.length) {
+        checkLevel2();
+      }
+    }
+
+    function resetAssembly() {
+      loadQuestion();
+    }
+
+    function updateSlotDisplay() {
+      const slot = document.getElementById('assembly-slot');
+      if (assembledParts.length === 0) {
+        slot.innerHTML = '<span class="text-slate-400 font-bold text-sm">เรียงชิ้นส่วนที่นี่</span>';
+      } else {
+        slot.innerHTML = assembledParts.map(p => `
+          <div class="bg-scratch-purple text-white font-black text-2xl sm:text-3xl px-3 py-1.5 rounded-xl border-b-4 border-scratch-purpleDark animate-pop">
+            ${p}
+          </div>
+        `).join('');
+      }
+    }
+
+    function checkLevel2() {
+      const q = level2Data[currentQuestionIdx];
+      const result = assembledParts.join('');
+      const feedback = document.getElementById('feedback-text');
+
+      if (result === q.targetWord) {
+        currentScore++;
+        feedback.innerHTML = '<span class="text-scratch-green font-black">✨ ผสมคำได้ถูกต้อง!</span>';
+      } else {
+        feedback.innerHTML = `<span class="text-scratch-pink font-black">❌ คำที่ถูกต้องคือ "${q.targetWord}"</span>`;
+      }
+
+      document.getElementById('btn-next-question').classList.remove('hidden');
+    }
+
+    function renderLevel3(container) {
+      const q = level3Data[currentQuestionIdx];
+      document.getElementById('game-progress').innerText = `ข้อ ${currentQuestionIdx + 1}/${level3Data.length}`;
+
+      container.innerHTML = `
+        <div class="text-center w-full animate-pop">
+          <div class="text-base sm:text-lg font-bold text-slate-800 mb-5 bg-purple-50 p-4 rounded-2xl border-2 border-purple-200 leading-relaxed">
+            ${q.sentence}
+          </div>
+          <div class="flex flex-col sm:flex-row justify-center gap-3 w-full max-w-md mx-auto">
+            ${q.options.map((opt, idx) => `
+              <button onclick="checkLevel3(${idx})" class="scratch-block bg-scratch-orange hover:bg-orange-500 text-white font-extrabold text-xl sm:text-2xl py-3 px-5 border-b-6 border-scratch-orangeDark shadow-scratch flex-1">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkLevel3(selectedIdx) {
+      const q = level3Data[currentQuestionIdx];
+      const feedback = document.getElementById('feedback-text');
+      
+      if (selectedIdx === q.correct) {
+        currentScore++;
+        feedback.innerHTML = '<span class="text-scratch-green font-black">✨ ถูกต้องเก่งมาก!</span>';
+      } else {
+        feedback.innerHTML = `<span class="text-scratch-pink font-black">❌ คำตอบที่ถูกคือ "${q.options[q.correct]}"</span>`;
+      }
+      
+      document.getElementById('btn-next-question').classList.remove('hidden');
+    }
+
+    function renderLevel4(container) {
+      const currentPairs = level4AllPairs[level4Round];
+      document.getElementById('game-progress').innerText = `รอบที่ ${level4Round + 1}/2 (จับคู่ 5 ภาพ)`;
+      matchedPairsCount = 0;
+      selectedCard = null;
+
+      // Prepare items (Left side words, right side images shuffled)
+      const words = currentPairs.map(p => ({ id: p.id, type: 'word', text: p.word })).sort(() => Math.random() - 0.5);
+      const images = currentPairs.map(p => ({ id: p.id, type: 'img', text: p.emoji })).sort(() => Math.random() - 0.5);
+
+      container.innerHTML = `
+        <div class="w-full animate-pop flex flex-col items-center">
+          <p class="text-xs sm:text-sm font-bold text-slate-600 mb-2">แตะเลือก "รูปภาพ" แล้วแตะ "คำสระเอาะ" ที่ตรงกัน (รอบที่ ${level4Round + 1})</p>
+          
+          <div class="grid grid-cols-2 gap-3 w-full max-w-md">
+            <!-- Left Column: Emojis/Images -->
+            <div class="flex flex-col space-y-1.5">
+              ${images.map(img => `
+                <button id="card-img-${img.id}" onclick="handleCardClick('img', ${img.id})" class="scratch-block bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-2xl sm:text-3xl py-1 rounded-xl flex items-center justify-center h-12 shadow-sm overflow-hidden">
+                  ${img.text}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Right Column: Words -->
+            <div class="flex flex-col space-y-1.5">
+              ${words.map(w => `
+                <button id="card-word-${w.id}" onclick="handleCardClick('word', ${w.id})" class="scratch-block bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-slate-800 font-black text-lg sm:text-xl py-1 rounded-xl flex items-center justify-center h-12 shadow-sm">
+                  ${w.text}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCardClick(type, id) {
+      const btnKey = `card-${type}-${id}`;
+      const btn = document.getElementById(btnKey);
+
+      if (btn.classList.contains('matched')) return;
+
+      if (!selectedCard) {
+        selectedCard = { type, id, btnKey };
+        btn.classList.add('ring-4', 'ring-scratch-purple', 'bg-purple-100');
+      } else {
+        const first = selectedCard;
+        const firstBtn = document.getElementById(first.btnKey);
+
+        if (first.type !== type && first.id === id) {
+          // Correct Match
+          firstBtn.classList.remove('ring-4', 'ring-scratch-purple', 'bg-purple-100');
+          btn.classList.remove('ring-4', 'ring-scratch-purple', 'bg-purple-100');
+
+          firstBtn.classList.add('opacity-40', 'bg-emerald-200', 'border-emerald-500', 'matched');
+          btn.classList.add('opacity-40', 'bg-emerald-200', 'border-emerald-500', 'matched');
+
+          matchedPairsCount++;
+          selectedCard = null;
+
+          if (matchedPairsCount === 5) {
+            currentScore += 5;
+            if (level4Round === 0) {
+              document.getElementById('feedback-text').innerHTML = '<span class="text-scratch-green font-black">✨ เก่งมาก! จับคู่ครบ 5 ภาพในรอบแรกแล้ว</span>';
+            } else {
+              document.getElementById('feedback-text').innerHTML = '<span class="text-scratch-green font-black">✨ ยอดเยี่ยม! จับคู่ครบทั้งหมด 10 ภาพเรียบร้อย</span>';
+            }
+            document.getElementById('btn-next-question').classList.remove('hidden');
+          }
+        } else {
+          // Wrong match reset
+          firstBtn.classList.remove('ring-4', 'ring-scratch-purple', 'bg-purple-100');
+          selectedCard = { type, id, btnKey };
+          btn.classList.add('ring-4', 'ring-scratch-purple', 'bg-purple-100');
+        }
+      }
+    }
+
+    function nextQuestion() {
+      if (currentLevel === 4) {
+        if (level4Round === 0) {
+          level4Round = 1;
+          loadQuestion();
+          return;
+        } else {
+          finishLevel();
+          return;
+        }
+      }
+
+      currentQuestionIdx++;
+      const maxQuestions = 10;
+
+      if (currentQuestionIdx < maxQuestions) {
+        loadQuestion();
+      } else {
+        finishLevel();
+      }
+    }
+
+    function finishLevel() {
+      let stars = 3;
+
+      if (currentScore >= 8) stars = 3;
+      else if (currentScore >= 5) stars = 2;
+      else stars = 1;
+
+      levelStars[currentLevel] = Math.max(levelStars[currentLevel], stars);
+
+      // Trigger Celebration Modal
+      const modal = document.getElementById('modal-complete');
+      document.getElementById('modal-lvl-name').innerText = `ด่านที่ ${currentLevel}`;
+      document.getElementById('modal-stars').innerText = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      modal.classList.remove('hidden');
+
+      // Confetti Visual Effect (Silent visual celebration)
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      }
+    }
+
+    function retryCurrentLevel() {
+      document.getElementById('modal-complete').classList.add('hidden');
+      startLevel(currentLevel);
+    }
+
+    // Initialize application on load
+    window.onload = function() {
+      showScreen('main-menu');
+    };
+  </script>
+</body>
+</html>
+```
+
+The code should now run smoothly without any syntax errors!
